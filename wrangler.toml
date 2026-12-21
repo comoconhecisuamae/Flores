@@ -1,4 +1,4 @@
-name = "halation-gift-media"
+name = "flores"
 main = "workers/media.js"
 compatibility_date = "2026-12-21"
 

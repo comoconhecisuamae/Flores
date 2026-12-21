@@ -8,12 +8,15 @@ stored objects. YouTube links remain hosted by YouTube.
 
 ## Set up Cloudflare
 
-1. Create an R2 bucket named `halation-gift-media`.
+1. Create an R2 bucket named `halation-gift-media` in the same Cloudflare
+   account used by the deploy. This is required before the Worker can deploy;
+   Wrangler cannot bind a bucket that does not exist.
 2. From the repository root, deploy `workers/media.js` with Wrangler
-   (`npx wrangler deploy`). The included `wrangler.toml` binds the bucket as
-   `MEDIA_BUCKET` and sets `ALLOWED_ORIGIN` to the current site origin,
-   `https://ar13x3.github.io`. Change that value if the site uses a different
-   origin.
+   (`npx wrangler deploy`). The included `wrangler.toml` uses the Worker name
+   `flores` to match Cloudflare Workers Builds and binds the bucket as
+   `MEDIA_BUCKET`. Set `ALLOWED_ORIGIN` to the exact origin serving the site;
+   change the current `https://ar13x3.github.io` value if the live site uses a
+   Cloudflare Pages domain or custom domain.
 3. Enable a `workers.dev` address (or a custom HTTPS domain) and verify that
    `https://YOUR-WORKER/health` returns `{"ok":true}`.
 4. Configure upload rate limiting for the Worker and an R2 lifecycle rule that
