@@ -11,6 +11,8 @@ const CATS = {
   irmao: { nome: 'Irmão ou irmã', frase: 'Para quem divide a vida comigo', cor: '#20d6b5' },
   amigo: { nome: 'Amigo ou amiga', frase: 'Para quem escolhi ao longo do caminho', cor: '#ffd23f' },
   familia: { nome: 'Família', frase: 'Para quem é meu lar', cor: '#ff7a9c' },
+  esposa: { nome: 'Esposa', frase: 'Para a mulher com quem divido a vida', cor: '#e63950' },
+  namorada: { nome: 'Namorada', frase: 'Para quem faz meu coração florescer', cor: '#ff8fb1' },
 };
 const MAX_MB = 25;
 
