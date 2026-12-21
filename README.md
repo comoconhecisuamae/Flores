@@ -26,7 +26,7 @@ Halation renders flowing color fields behind physically based glass and screen e
 
 [![Flowers made with Halation: a pink bouquet of roses and a lily, a red rose, pearl white lilies and a dozen red roses](assets/flowers-preview.jpg)](https://ar13x3.github.io/halation/flowers.html)
 
-It runs in your browser on the GPU. No account is needed. Designs and media stay local unless you choose to share a gift; the flower, message and reduced media are stored together in Cloudflare KV for 30 days. See [gift media setup](docs/GIFT-MEDIA.md) and [Privacy](docs/GUIDE.md#privacy).
+It runs in your browser on the GPU. No account is needed. Designs and music stay local unless you choose to share a gift; the flower, message and optional MP3 are stored together in Cloudflare KV for 30 days. See [gift setup](docs/GIFT-MEDIA.md) and [Privacy](docs/GUIDE.md#privacy).
 
 ## Screenshots
 

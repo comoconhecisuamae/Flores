@@ -1,9 +1,10 @@
 # Sharing flower gifts
 
-The gift Worker stores one JSON package in Cloudflare KV. The package includes
-the flower design code, names, date, message, YouTube ID and selected media as
-base64 data URLs. A short `/g/<code>` link looks up the package and returns an
-HTML gift page with the media embedded. No R2 bucket is used.
+The gift Worker stores one JSON package in Cloudflare KV. It includes the
+flower design code, names, date, message and optional YouTube ID or MP3. MP3
+audio is stored as a base64 data URL. A short `/g/<code>` link looks up the
+package and returns an HTML gift page with the music embedded. No R2 bucket is
+used.
 
 ## Configure Cloudflare
 
@@ -21,15 +22,13 @@ HTML gift page with the media embedded. No R2 bucket is used.
    to the Worker origin, for example
    `https://flores.comoconhecisuamae.workers.dev`.
 5. Deploy the site and Worker. Test the Worker with `/health`, then use
-   **Copiar link com mídias** in the gift panel.
+   **Copiar link do presente** in the gift panel.
 
-Packages are limited to 24 MiB to fit within KV's per-value limit. MP3s and
-videos can be up to 8 MB each; photos are resized to at most 1920 pixels on
-their longest edge and compressed before packaging. The link can include up to
-12 files. KV entries expire after 30 days. Anyone with a gift link can view its
-contents. Playback starts only after the recipient presses the media controls.
-YouTube links remain hosted by YouTube. Because the upload endpoint is public,
-configure a Cloudflare rate-limiting rule for `POST /api/gifts`.
+Packages are limited to 24 MiB to fit within KV's per-value limit. MP3 files
+can be up to 8 MB. KV entries expire after 30 days. Anyone with a gift link can
+view its contents. Playback starts only after the recipient presses the media
+controls. YouTube links remain hosted by YouTube. Because the save endpoint is
+public, configure a Cloudflare rate-limiting rule for `POST /api/gifts`.
 
 **Baixar presente** remains available and creates a standalone HTML file with
-the media embedded, even if the KV binding is not configured.
+the music embedded, even if the KV binding is not configured.
