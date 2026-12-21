@@ -3,8 +3,9 @@ main = "workers/media.js"
 compatibility_date = "2026-12-21"
 
 [vars]
-ALLOWED_ORIGIN = "https://ar13x3.github.io"
+ALLOWED_ORIGIN = "https://comoconhecisuamae.github.io,https://site.comoconhecisuamae.workers.dev"
+FLOWER_PAGE_URL = "https://comoconhecisuamae.github.io/Flores/flores.html"
 
-[[r2_buckets]]
-binding = "MEDIA_BUCKET"
-bucket_name = "como-eu-conheci-sua-mae"
+[[kv_namespaces]]
+binding = "GIFTS"
+id = "4bd43fd361d944209c59b4c620e932db"

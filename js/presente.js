@@ -14,26 +14,52 @@ const CATS = {
   esposa: { nome: 'Esposa', frase: 'Para a mulher com quem divido a vida', cor: '#e63950' },
   namorada: { nome: 'Namorada', frase: 'Para quem faz meu coração florescer', cor: '#ff8fb1' },
 };
-const MAX_MB = 25;
+const MAX_FILE_MB = 8;
+const MAX_IMAGE_INPUT_MB = 25;
+const MAX_PACKAGE_BYTES = 24 * 1024 * 1024;
+const MAX_IMAGE_EDGE = 1920;
+const MAX_IMAGE_BYTES = 1.5 * 1024 * 1024;
 const MAX_SHARED_ITEMS = 12;
 const MEDIA_API = document.querySelector('meta[name="flores-media-api"]')?.content.trim().replace(/\/+$/, '') || '';
 
 const idYT = (u) => (String(u).match(/(?:youtu\.be\/|[?&]v=|shorts\/|embed\/|live\/)([\w-]{11})/) || [])[1] || null;
 const lerArquivo = (f) => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(f); });
+function bytesDataUrl(value) {
+  const payload = value.slice(value.indexOf(',') + 1);
+  return Math.floor(payload.length * 3 / 4) - (payload.endsWith('==') ? 2 : payload.endsWith('=') ? 1 : 0);
+}
+async function reduzirFoto(file) {
+  const image = await createImageBitmap(file);
+  const scale = Math.min(1, MAX_IMAGE_EDGE / Math.max(image.width, image.height));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, Math.round(image.width * scale));
+  canvas.height = Math.max(1, Math.round(image.height * scale));
+  canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
+  image.close();
+  for (const quality of [0.82, 0.72, 0.62, 0.52]) {
+    const blob = await new Promise((resolve, reject) => canvas.toBlob((result) => result ? resolve(result) : reject(new Error('Não foi possível reduzir esta foto.')), 'image/jpeg', quality));
+    if (blob.size <= MAX_IMAGE_BYTES) return { nome: file.name, src: await lerArquivo(blob) };
+  }
+  throw new Error(`"${file.name}" não pôde ser reduzida o suficiente. Escolha uma imagem menor.`);
+}
 
-const midia = { cat: 'familia', yt: null, mp3: null, mp3Nome: '', fotos: [], videos: [] };
+const midia = { cat: 'familia', yt: null, mp3: null, mp3Nome: '', fotos: [], videos: [], recipient: '', sender: '', date: new Date().toISOString().slice(0, 10) };
 window.__presente = midia;
 
-function campoArquivo(rotulo, accept, multiple, aoEscolher) {
+function campoArquivo(rotulo, accept, multiple, aoEscolher, { maxMb = MAX_FILE_MB, transform = lerArquivo } = {}) {
   const inp = el('input', { type: 'file', accept, multiple, className: 'pr-file' });
   const lista = el('div', { className: 'pr-lista' });
   inp.onchange = async () => {
     const fs = [...inp.files];
-    const grandes = fs.filter((f) => f.size > MAX_MB * 1048576);
-    if (grandes.length) aviso(`"${grandes[0].name}" passa de ${MAX_MB} MB. Escolha um arquivo menor.`);
+    const grandes = fs.filter((f) => f.size > maxMb * 1048576);
+    if (grandes.length) aviso(`"${grandes[0].name}" passa de ${maxMb} MB.`);
     else aviso('');
-    const ok = fs.filter((f) => f.size <= MAX_MB * 1048576);
-    aoEscolher(await Promise.all(ok.map(async (f) => ({ nome: f.name, src: await lerArquivo(f) }))), lista);
+    const ok = fs.filter((f) => f.size <= maxMb * 1048576);
+    try {
+      aoEscolher(await Promise.all(ok.map(transform)), lista);
+    } catch (error) {
+      aviso(error.message || 'Não foi possível ler esse arquivo.');
+    }
     inp.value = '';
   };
   return el('label', { className: 'pr-campo' }, rotulo, inp, lista);
@@ -59,18 +85,18 @@ function montarPainel() {
     midia.yt = idYT(v);
     aviso(v && !midia.yt ? 'Link do YouTube não reconhecido. Copie o link do vídeo.' : '');
   } });
-  const mp3 = campoArquivo('Ou envie um MP3 (ele toca no lugar do YouTube)', 'audio/mpeg,.mp3', false, (arr, lista) => {
+  const mp3 = campoArquivo('Ou envie um MP3 (máximo 8 MB; toca no lugar do YouTube)', 'audio/mpeg,.mp3', false, (arr, lista) => {
     const a = arr[0];
     midia.mp3 = a ? a.src : null; midia.mp3Nome = a ? a.nome : '';
     lista.textContent = a ? a.nome : '';
   });
   let fotosLista, videosLista;
-  const fotos = campoArquivo('Fotos', 'image/jpeg,image/png,image/webp,image/avif', true, (arr, lista) => {
+  const fotos = campoArquivo('Fotos (reduzidas automaticamente)', 'image/*', true, (arr, lista) => {
     midia.fotos.push(...arr); fotosLista = lista;
     const redesenhar = () => miniaturas(lista, midia.fotos, 'img', (i) => { midia.fotos.splice(i, 1); redesenhar(); });
     redesenhar();
-  });
-  const videos = campoArquivo('Vídeos', 'video/mp4,video/webm', true, (arr, lista) => {
+  }, { maxMb: MAX_IMAGE_INPUT_MB, transform: reduzirFoto });
+  const videos = campoArquivo('Vídeos (MP4/WebM, máximo 8 MB cada)', 'video/mp4,video/webm', true, (arr, lista) => {
     midia.videos.push(...arr); videosLista = lista;
     const redesenhar = () => miniaturas(lista, midia.videos, 'video', (i) => { midia.videos.splice(i, 1); redesenhar(); });
     redesenhar();
@@ -86,6 +112,9 @@ function montarPainel() {
     el('label', { className: 'pr-campo' }, 'Para quem é?', sel),
     el('label', { className: 'pr-campo' }, 'Música por link do YouTube', yt),
     mp3,
+    el('label', { className: 'pr-campo' }, 'Nome de quem recebe', el('input', { className: 'pr-in', maxlength: 80, oninput: (e) => { midia.recipient = e.target.value; } })),
+    el('label', { className: 'pr-campo' }, 'Nome de quem envia', el('input', { className: 'pr-in', maxlength: 80, oninput: (e) => { midia.sender = e.target.value; } })),
+    el('label', { className: 'pr-campo' }, 'Data', el('input', { className: 'pr-in', type: 'date', value: midia.date, onchange: (e) => { midia.date = e.target.value; } })),
     el('label', { className: 'pr-campo' }, 'Mensagem', el('textarea', { className: 'pr-in', rows: 3, oninput: (e) => { midia.msg = e.target.value; } })),
     fotos, videos, avisoEl, linkCompartilhado,
     el('div', { className: 'pr-botoes' }, abrir, baixar, compartilhar));
@@ -138,50 +167,55 @@ function abrirGaleria(previa = false, dados = midia) {
   document.body.append(galeria);
 }
 
-async function subirArquivo(dataUrl) {
-  if (!MEDIA_API) throw new Error('O serviço de mídias ainda não foi configurado.');
-  const blob = await (await fetch(dataUrl)).blob();
-  const response = await fetch(`${MEDIA_API}/upload`, { method: 'POST', headers: { 'Content-Type': blob.type }, body: blob });
-  if (!response.ok) {
-    const result = await response.json().catch(() => ({}));
-    throw new Error(result.error || `Falha ao enviar mídia (${response.status}).`);
-  }
-  const result = await response.json();
-  return result.url;
-}
-
 async function compartilharPresente(event) {
   const button = event.currentTarget;
   const items = [
-    ...(midia.mp3 ? [{ type: 'audio', src: midia.mp3 }] : []),
-    ...midia.fotos.map((f) => ({ type: 'image', src: f.src })),
-    ...midia.videos.map((v) => ({ type: 'video', src: v.src })),
+    ...(midia.mp3 ? [{ type: 'audio', name: midia.mp3Nome, src: midia.mp3 }] : []),
+    ...midia.fotos.map((f) => ({ type: 'image', name: f.nome, src: f.src })),
+    ...midia.videos.map((v) => ({ type: 'video', name: v.nome, src: v.src })),
   ];
   if (items.length > MAX_SHARED_ITEMS) {
     aviso(`O link aceita no máximo ${MAX_SHARED_ITEMS} arquivos.`);
     return;
   }
-  if (!MEDIA_API && items.length) {
-    aviso('O envio online ainda não está configurado neste site.');
+  if (!MEDIA_API) {
+    aviso('O Worker que guarda os presentes ainda não está configurado.');
     return;
   }
-  if (items.some((item) => item.src.length > 35_000_000)) {
-    aviso('Uma mídia excede o limite de 25 MB.');
+  if (midia.mp3 && bytesDataUrl(midia.mp3) > 8 * 1024 * 1024) {
+    aviso('O MP3 excede o limite de 8 MB.');
     return;
   }
   button.disabled = true;
-  aviso('Enviando as mídias para criar o link...');
+  aviso('Preparando o pacote do presente...');
   try {
-    const uploaded = await Promise.all(items.map(async (item) => ({ type: item.type, url: await subirArquivo(item.src) })));
-    const metadata = { category: midia.cat, message: midia.msg || '', yt: midia.yt, items: uploaded };
-    const url = buildLink(await linkDaFlorCode(), 'gift', metadata);
-    if (url.length > 7500) throw new Error('O link ficou grande demais. Remova algumas mídias e tente novamente.');
+    const payload = {
+      flowerCode: await linkDaFlorCode(),
+      category: midia.cat,
+      recipient: midia.recipient,
+      sender: midia.sender,
+      date: midia.date,
+      message: midia.msg || '',
+      youtube: midia.yt || '',
+      items,
+    };
+    const serialized = JSON.stringify(payload);
+    if (new TextEncoder().encode(serialized).byteLength > MAX_PACKAGE_BYTES) {
+      throw new Error('O pacote passou de 24 MB. Reduza ou remova algumas fotos, vídeos ou o MP3.');
+    }
+    const response = await fetch(`${MEDIA_API}/api/gifts`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: serialized,
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(result.error || `Não foi possível guardar o presente (${response.status}).`);
     const field = $('.pr-link');
-    field.value = url;
+    field.value = result.url;
     field.hidden = false;
     try {
-      await navigator.clipboard.writeText(url);
-      aviso('Link copiado. As mídias ficarão disponíveis por 30 dias.');
+      await navigator.clipboard.writeText(result.url);
+      aviso('Link copiado. O pacote ficará disponível por 30 dias.');
     } catch {
       field.focus();
       field.select();

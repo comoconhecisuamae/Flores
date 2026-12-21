@@ -365,7 +365,7 @@ Whatever the mode, a still preview refines itself to full quality (the readout s
 
 ## Privacy
 
-Your designs, saved looks and files stay in your browser unless you choose **Copiar link com mídias** in the Flowers gift panel. That action uploads the selected photos, MP3s or videos to the site's configured Cloudflare R2 storage so the recipient can open them. Anyone with the gift link can view those files; they expire after 30 days. YouTube links are embedded from YouTube. See [gift media setup](GIFT-MEDIA.md).
+Your designs, saved looks and files stay in your browser unless you choose **Copiar link com mídias** in the Flowers gift panel. That action stores the flower, message and selected media together in the site's Cloudflare KV namespace so the recipient can open them from a short link. Anyone with the gift link can view that package; it expires after 30 days. YouTube links are embedded from YouTube. See [gift media setup](GIFT-MEDIA.md).
 
 The official site ([ar13x3.github.io/halation](https://ar13x3.github.io/halation/)) counts visits with [GoatCounter](https://www.goatcounter.com), a privacy-friendly, open-source analytics service. It uses no cookies and stores nothing personal: a visit records the page, the referring site, your browser, screen size and country. Besides visits, it counts a few actions by name only, to show which parts of Halation get used:
 

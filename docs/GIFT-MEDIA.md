@@ -1,39 +1,35 @@
-# Sharing gift photos and music
+# Sharing flower gifts
 
-Gift links can include photos, MP3s and videos. The files are uploaded to your
-Cloudflare R2 bucket; the link contains only the flower design, a short message
-and opaque media URLs. Uploaded files are publicly viewable by anyone with the
-link; links stop working after 30 days, and the R2 lifecycle rule removes the
-stored objects. YouTube links remain hosted by YouTube.
+The gift Worker stores one JSON package in Cloudflare KV. The package includes
+the flower design code, names, date, message, YouTube ID and selected media as
+base64 data URLs. A short `/g/<code>` link looks up the package and returns an
+HTML gift page with the media embedded. No R2 bucket is used.
 
-## Set up Cloudflare
+## Configure Cloudflare
 
-1. Create an R2 bucket named `como-eu-conheci-sua-mae` in the same Cloudflare
-   account used by the deploy. This is required before the Worker can deploy;
-   Wrangler cannot bind a bucket that does not exist.
-2. From the repository root, deploy `workers/media.js` with Wrangler
-   (`npx wrangler deploy`). The included `wrangler.toml` uses the Worker name
-   `flores` to match Cloudflare Workers Builds and binds the bucket as
-   `MEDIA_BUCKET`. Set `ALLOWED_ORIGIN` to the exact origin serving the site;
-   change the current `https://ar13x3.github.io` value if the live site uses a
-   Cloudflare Pages domain or custom domain.
-3. Enable a `workers.dev` address (or a custom HTTPS domain) and verify that
-   `https://YOUR-WORKER/health` returns `{"ok":true}`.
-4. Configure upload rate limiting for the Worker and an R2 lifecycle rule that
-   deletes objects under `media/` after 30 days. CORS is not an authorization
-   mechanism; rate limiting and short retention protect the public upload
-   endpoint and bucket from abuse and stale files.
-5. Set the `content` value of the `flores-media-api` meta tag in both
-   `flowers.html` and `flores.html` to the Worker origin, for example
-   `https://flores.YOUR-SUBDOMAIN.workers.dev`.
-6. Publish the site and Worker, then open the gift panel and use **Copiar link
-   com mídias**.
+1. In **Workers & Pages → KV**, choose the namespace already used by the
+   existing site, or create one. Copy its Namespace ID.
+2. The existing namespace is connected in `wrangler.toml` under binding
+   `GIFTS`. If you choose a different namespace, replace the configured
+   Namespace ID. Wrangler needs this binding in the configuration used by
+   Workers Builds. The Worker returns `503` until it is connected.
+3. Set `ALLOWED_ORIGIN` in `wrangler.toml` to the exact origins hosting the
+   editor (comma-separated if there is more than one), and `FLOWER_PAGE_URL` to
+   its `flores.html` URL. The current values allow GitHub Pages and
+   `https://site.comoconhecisuamae.workers.dev`.
+4. Set the `flores-media-api` meta tag in both `flowers.html` and `flores.html`
+   to the Worker origin, for example
+   `https://flores.comoconhecisuamae.workers.dev`.
+5. Deploy the site and Worker. Test the Worker with `/health`, then use
+   **Copiar link com mídias** in the gift panel.
 
-The Worker accepts JPEG, PNG, WebP, AVIF, MP3, MP4 and WebM files up to 25 MB
-each. A share link supports up to 12 files and is limited to 7,500 characters.
-Recipients see the flower first, then can open the media and start playback
-themselves; browsers generally block sound that starts without a user action.
+Packages are limited to 24 MiB to fit within KV's per-value limit. MP3s and
+videos can be up to 8 MB each; photos are resized to at most 1920 pixels on
+their longest edge and compressed before packaging. The link can include up to
+12 files. KV entries expire after 30 days. Anyone with a gift link can view its
+contents. Playback starts only after the recipient presses the media controls.
+YouTube links remain hosted by YouTube. Because the upload endpoint is public,
+configure a Cloudflare rate-limiting rule for `POST /api/gifts`.
 
-If the Worker or R2 bucket is not configured, the existing **Baixar presente**
-option remains available and generates a standalone HTML file with the media
-embedded.
+**Baixar presente** remains available and creates a standalone HTML file with
+the media embedded, even if the KV binding is not configured.
