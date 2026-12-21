@@ -684,7 +684,7 @@ function stepGift(now) {
     if (gift.openK !== 1 || detailNow !== 1) rebuild({ detail: 1 });
     if (giftOnOpen && giftMedia) {
       giftOnOpen = false;
-      window.dispatchEvent(new CustomEvent('halation:gift-media', { detail: giftMedia }));
+      window.dispatchEvent(new CustomEvent('flores:gift-media', { detail: giftMedia }));
     }
     // A bloom played from the editor ends back in the editor.
     if (!gift.card) endGift();

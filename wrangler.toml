@@ -7,4 +7,4 @@ ALLOWED_ORIGIN = "https://ar13x3.github.io"
 
 [[r2_buckets]]
 binding = "MEDIA_BUCKET"
-bucket_name = "halation-gift-media"
+bucket_name = "como-eu-conheci-sua-mae"

@@ -8,7 +8,7 @@ stored objects. YouTube links remain hosted by YouTube.
 
 ## Set up Cloudflare
 
-1. Create an R2 bucket named `halation-gift-media` in the same Cloudflare
+1. Create an R2 bucket named `como-eu-conheci-sua-mae` in the same Cloudflare
    account used by the deploy. This is required before the Worker can deploy;
    Wrangler cannot bind a bucket that does not exist.
 2. From the repository root, deploy `workers/media.js` with Wrangler
@@ -23,9 +23,9 @@ stored objects. YouTube links remain hosted by YouTube.
    deletes objects under `media/` after 30 days. CORS is not an authorization
    mechanism; rate limiting and short retention protect the public upload
    endpoint and bucket from abuse and stale files.
-5. Set the `content` value of the `halation-media-api` meta tag in both
+5. Set the `content` value of the `flores-media-api` meta tag in both
    `flowers.html` and `flores.html` to the Worker origin, for example
-   `https://halation-gift-media.YOUR-SUBDOMAIN.workers.dev`.
+   `https://flores.YOUR-SUBDOMAIN.workers.dev`.
 6. Publish the site and Worker, then open the gift panel and use **Copiar link
    com mídias**.
 

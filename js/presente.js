@@ -16,7 +16,7 @@ const CATS = {
 };
 const MAX_MB = 25;
 const MAX_SHARED_ITEMS = 12;
-const MEDIA_API = document.querySelector('meta[name="halation-media-api"]')?.content.trim().replace(/\/+$/, '') || '';
+const MEDIA_API = document.querySelector('meta[name="flores-media-api"]')?.content.trim().replace(/\/+$/, '') || '';
 
 const idYT = (u) => (String(u).match(/(?:youtu\.be\/|[?&]v=|shorts\/|embed\/|live\/)([\w-]{11})/) || [])[1] || null;
 const lerArquivo = (f) => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(f); });
@@ -228,7 +228,7 @@ async function baixarPresente() {
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', montarPainel); else montarPainel();
 
-window.addEventListener('halation:gift-media', (event) => {
+window.addEventListener('flores:gift-media', (event) => {
   const dados = event.detail;
   if (!dados || (!dados.yt && !dados.items?.length)) return;
   const button = el('button', {
