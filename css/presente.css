@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 .pr-painel{position:fixed;right:12px;top:64px;width:min(360px,calc(100vw - 24px));max-height:calc(100dvh - 90px);overflow:auto;padding:16px;z-index:30;display:grid;gap:12px}
 .pr-painel[hidden]{display:none}
+.pr-link[hidden]{display:none}
 .pr-campo{display:grid;gap:4px;font-size:.9rem}
 .pr-in,.pr-file{width:100%;padding:9px;border-radius:10px;border:1px solid #fff4;background:#0005;color:inherit;font:inherit}
 .pr-in option{color:#000}
@@ -14,6 +15,7 @@
 .pr-corpo{width:min(640px,100%);display:grid;gap:14px}
 .pr-corpo h2{border-left:4px solid var(--pr-cor,#d4687a);padding-left:12px;margin:0;font:400 1.9rem/1.15 Georgia,serif;overflow-wrap:anywhere}
 .pr-foto,.pr-video,.pr-yt{width:100%;border:0;border-radius:14px}
+.pr-foto{display:block;height:auto;object-fit:contain;background:#14040a}
 .pr-yt{aspect-ratio:16/9}
 .pr-galeria audio{width:100%}
 .pr-abrir{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 96px);transform:translateX(-50%);z-index:40}

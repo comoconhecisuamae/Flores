@@ -1,0 +1,10 @@
+name = "halation-gift-media"
+main = "workers/media.js"
+compatibility_date = "2026-12-21"
+
+[vars]
+ALLOWED_ORIGIN = "https://ar13x3.github.io"
+
+[[r2_buckets]]
+binding = "MEDIA_BUCKET"
+bucket_name = "halation-gift-media"

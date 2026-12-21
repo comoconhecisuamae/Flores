@@ -86,10 +86,11 @@ try {
 const store = new FlowerStore(STARTERS[0].design);
 store.meta = { name: STARTERS[0].name, edited: false };
 let giftOnOpen = false;
+let giftMedia = null;
 let linkError = '';
 
 async function restore() {
-  const { kind, code } = parseHash(location.hash);
+  const { kind, code, media } = parseHash(location.hash);
   // An empty code is a broken link too: decodeDesign says so.
   if (kind) {
     try {
@@ -99,6 +100,7 @@ async function restore() {
         store.persist = false;
         store.applyDesign(raw);
         giftOnOpen = true;
+        giftMedia = media;
         track('flowers/gift-open');
         return;
       }
@@ -680,6 +682,10 @@ function stepGift(now) {
     gift.done = true;
     giftTurn = 0;
     if (gift.openK !== 1 || detailNow !== 1) rebuild({ detail: 1 });
+    if (giftOnOpen && giftMedia) {
+      giftOnOpen = false;
+      window.dispatchEvent(new CustomEvent('halation:gift-media', { detail: giftMedia }));
+    }
     // A bloom played from the editor ends back in the editor.
     if (!gift.card) endGift();
     return false;

@@ -527,20 +527,44 @@ const SHORT_PAGE = new URL('../../f/', import.meta.url);
 export function parseHash(hash) {
   const body = String(hash ?? '').replace(/^#/, '');
   if (!body) return { kind: null, code: null };
-  // Gift links are just the code: '#CODE'.
-  if (!body.includes('=') && CODE_RE.test(body)) return { kind: 'gift', code: body };
+  // Gift links are just the code: '#CODE'; optional media metadata follows it.
+  const [giftCode, mediaText] = body.split('&m=', 2);
+  if (CODE_RE.test(giftCode)) {
+    let media = null;
+    if (mediaText && mediaText.length <= 7500) {
+      try {
+        const parsed = JSON.parse(decodeURIComponent(mediaText));
+        if (parsed && typeof parsed === 'object' && Array.isArray(parsed.items) && parsed.items.length <= 12) {
+          const items = parsed.items.filter((item) => item && ['image', 'audio', 'video'].includes(item.type)
+            && typeof item.url === 'string' && item.url.startsWith('https://'));
+          media = {
+            category: ['irmao', 'amigo', 'familia', 'esposa', 'namorada'].includes(parsed.category) ? parsed.category : 'familia',
+            message: typeof parsed.message === 'string' ? parsed.message.slice(0, 300) : '',
+            yt: typeof parsed.yt === 'string' && /^[\w-]{11}$/.test(parsed.yt) ? parsed.yt : null,
+            items,
+          };
+        }
+      } catch {
+        // A damaged optional media payload should not prevent the flower opening.
+      }
+    }
+    return { kind: 'gift', code: giftCode, media };
+  }
   const params = new URLSearchParams(body);
   for (const [kind, key] of Object.entries(LINK_KEYS)) {
-    if (params.has(key)) return { kind, code: (params.get(key) || '').replace(/\s+/g, '') };
+    if (params.has(key)) return { kind, code: (params.get(key) || '').replace(/\s+/g, ''), media: null };
   }
-  return { kind: null, code: null };
+  return { kind: null, code: null, media: null };
 }
 
 /** The absolute link for a code (gifts use the short f/ address); the design rides in the hash only. */
-export function buildLink(code, kind = 'gift') {
+export function buildLink(code, kind = 'gift', media = null) {
   if (!(kind in LINK_KEYS)) throw new Error(`Unknown link kind: ${kind}`);
   if (typeof code !== 'string' || !CODE_RE.test(code)) throw new Error('Not a design code.');
-  if (kind === 'gift') return `${SHORT_PAGE.origin}${SHORT_PAGE.pathname}#${code}`;
+  if (kind === 'gift') {
+    const suffix = media ? `&m=${encodeURIComponent(JSON.stringify(media))}` : '';
+    return `${SHORT_PAGE.origin}${SHORT_PAGE.pathname}#${code}${suffix}`;
+  }
   return `${PAGE.origin}${PAGE.pathname}#${LINK_KEYS[kind]}=${code}`;
 }
 
