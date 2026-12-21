@@ -1,0 +1,65 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+.pr-painel{position:fixed;right:12px;top:64px;width:min(360px,calc(100vw - 24px));max-height:calc(100dvh - 90px);overflow:auto;padding:16px;z-index:30;display:grid;gap:12px}
+.pr-painel[hidden]{display:none}
+.pr-campo{display:grid;gap:4px;font-size:.9rem}
+.pr-in,.pr-file{width:100%;padding:9px;border-radius:10px;border:1px solid #fff4;background:#0005;color:inherit;font:inherit}
+.pr-in option{color:#000}
+.pr-lista{display:flex;flex-wrap:wrap;gap:6px}
+.pr-thumb{position:relative;width:56px;height:56px;border-radius:8px;overflow:hidden;background:#000}
+.pr-thumb img,.pr-thumb video{width:100%;height:100%;object-fit:cover}
+.pr-x{position:absolute;top:0;right:0;width:22px;height:22px;border:0;background:#000b;color:#fff;cursor:pointer}
+.pr-aviso{margin:0;min-height:1.2em;color:#ffb3b3;font-size:.85rem}
+.pr-botoes{display:flex;gap:8px;flex-wrap:wrap}
+.pr-galeria{position:fixed;inset:0;z-index:100;overflow:auto;padding:24px 16px 40px;color:#fff;display:grid;justify-items:center;align-content:start;gap:16px}
+.pr-corpo{width:min(640px,100%);display:grid;gap:14px}
+.pr-corpo h2{border-left:4px solid var(--pr-cor,#d4687a);padding-left:12px;margin:0;font:400 1.9rem/1.15 Georgia,serif;overflow-wrap:anywhere}
+.pr-foto,.pr-video,.pr-yt{width:100%;border:0;border-radius:14px}
+.pr-yt{aspect-ratio:16/9}
+.pr-galeria audio{width:100%}
+.pr-abrir{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 96px);transform:translateX(-50%);z-index:40}
+.pr-recebido .bar-end,.pr-recebido .inspector,.pr-recebido .fl-dock{display:none}
+
+/* ── Tema vinho: sobrescreve só as cores do Halation, sem tocar nos arquivos dele ── */
+:root {
+  --room: #1a0509;
+  --paper: #f6e7e4;
+  --ink: #2a070d;
+  --text: #f6e7e4;
+  --text-2: rgba(246, 231, 228, .82);
+  --muted: rgba(246, 231, 228, .6);
+  --faint: rgba(246, 231, 228, .4);
+  --wash: rgba(255, 120, 120, .07);
+  --wash-2: rgba(255, 120, 120, .12);
+  --wash-3: rgba(255, 120, 120, .18);
+  --hair: rgba(255, 150, 150, .14);
+  --well: rgba(20, 0, 4, .35);
+  --focus: 0 0 0 2px rgba(255, 190, 190, .75);
+  --vinho: #3b0a14;
+  --rubi: #9e1b32;
+  --rosa: #d4687a;
+}
+body.flowers { background: var(--room); }
+.glass { background: rgba(38, 7, 14, var(--glass-a, .6)); }
+.btn.primary { background: linear-gradient(135deg, #f6d9d4, #e8a6ab); color: #3a0912; }
+.fl-stage {
+  background:
+    radial-gradient(70% 55% at 22% 18%, rgba(158, 27, 50, .55), transparent 70%),
+    radial-gradient(60% 60% at 82% 70%, rgba(212, 104, 122, .32), transparent 72%),
+    radial-gradient(90% 70% at 50% 100%, rgba(90, 10, 28, .7), transparent 75%),
+    linear-gradient(160deg, #2a0710, #14040a 60%, #230810);
+}
+/* granulado fino por cima de tudo, sem atrapalhar cliques */
+body::after {
+  content: ""; position: fixed; inset: 0; z-index: 200; pointer-events: none;
+  opacity: .16; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1.2 -.2'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+.pr-galeria {
+  background:
+    radial-gradient(80% 50% at 15% 0%, rgba(158, 27, 50, .6), transparent 70%),
+    radial-gradient(70% 50% at 90% 100%, rgba(212, 104, 122, .35), transparent 70%),
+    linear-gradient(170deg, #2a0710, #14040a);
+}
+.pr-corpo h2 { color: #f6d9d4; }
+.pr-foto, .pr-video, .pr-yt { box-shadow: 0 10px 40px rgba(0, 0, 0, .5); }
+@media (prefers-reduced-motion: reduce) { body::after { opacity: .12; } }
